@@ -7,4 +7,5 @@
 - `ground(x,z)` is the only source of height. `TRAILS` and `PLACES` in `world.js` drive terrain, tree clearing and the guide marker.
 - `models.json` is generated: change `tools/humans.py`, `tools/wolf.py` or `tools/fur.py`, then `just models`. `moves.json` comes from `tools/mocap.py`.
 - `update(dt)` is rules, `visuals(dt)` is looks. `window.__c` exposes both for tests. Run `just test` after changing rules, trails or colliders.
+- `tools/site.py` (`just site`) builds `_site/`, which is what Pages publishes, and stamps `sw.js` with a content hash and the offline file list. A new top-level folder or non-`.js` file must be added there. Keep every asset local: a CDN breaks offline play. An update takes effect once all open copies of the game are closed.
 - Slow devices: the loop lowers resolution, then drops occlusion, then mist steps, then shadows.

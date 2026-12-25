@@ -7,6 +7,6 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir _site && cp -r index.html *.js models.json moves.json credits.txt tex vendor _site/
+      - run: python3 tools/site.py
       - uses: actions/upload-pages-artifact@v3
       - { id: d, uses: actions/deploy-pages@v4 }

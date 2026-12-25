@@ -6,5 +6,7 @@ models:
     cd tools && python3 build.py
 moves repo:
     cd tools && python3 mocap.py {{repo}}
+site:
+    python3 tools/site.py
 test:
     python3 test/play.py man wolf

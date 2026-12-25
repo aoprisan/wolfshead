@@ -3,8 +3,12 @@
 <title>Wolfshead</title>
 <meta name="claude:search" content="A dark, misty third-person 3D werewolf game played in the browser. In 1316 a bitten woodward hunts werewolves through fog, forest, a ford, charcoal pits, a ruined chapel and standing stones, by torch and axe, while the moon turns him too. Realistic medieval characters, story choices, three endings, touch and keyboard controls. Mood of folk horror film and Norwegian black metal.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07090c">
+<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wolfshead">
 <style>
+@font-face{font-family:UnifrakturCook;font-weight:700;font-display:swap;src:url(fonts/unifraktur.woff2)}
+@font-face{font-family:"IM Fell English";font-display:swap;src:url(fonts/fell.woff2)}
+@font-face{font-family:"IM Fell English";font-style:italic;font-display:swap;src:url(fonts/fell-italic.woff2)}
 :root{color-scheme:dark;--ink:#d9dcdc;--dim:#98a1a6;--fire:#ff9a4a;--blood:#9c1f17;--night:#07090c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:18px/1.42 "IM Fell English",Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
@@ -60,7 +64,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 </div>
 <div id="talk" hidden><span></span><div id="box"><h2></h2><p></p><div id="opts"></div></div></div>
 <div id="fin" hidden><h2></h2><p></p><button id="again">Wake again</button></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>window.THREE||document.write('<script src="vendor/three.min.js"><\/script>')</script>
+<script src="vendor/three.min.js"></script>
 <script src="art.js"></script><script src="rig.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="game.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)))</script>
 </body></html>
