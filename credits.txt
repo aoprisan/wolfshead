@@ -1,0 +1,6 @@
+Wolfshead: sources of outside assets
+Bodies, skins and hair: MakeHuman (makehumancommunity.org), CC0. Reshaped, dressed and rigged for this game.
+Walking and running: motion capture from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), free for all uses.
+Stone, plaster and metal surfaces: ambientCG (ambientcg.com), CC0. Ground and rock: Poly Haven (polyhaven.com), CC0.
+Rendering library: three.js r160 (MIT). Fonts: UnifrakturCook and IM Fell English (SIL OFL).
+The wolves, clothes, fur, trees, buildings, mist, music and sounds are made by the code in this folder.

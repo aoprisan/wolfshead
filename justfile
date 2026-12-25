@@ -1,0 +1,10 @@
+serve:
+    python3 -m http.server 8123
+setup:
+    pip install numpy scipy scikit-image fast-simplification opencv-python-headless cairocffi playwright && playwright install chromium
+models:
+    cd tools && python3 build.py
+moves repo:
+    cd tools && python3 mocap.py {{repo}}
+test:
+    python3 test/play.py man wolf
