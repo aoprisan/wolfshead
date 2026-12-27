@@ -7,6 +7,8 @@ if (VERSION) {
   addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('wolfshead-') && k != NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
   addEventListener('fetch', e => {
     if (e.request.method != 'GET' || !e.request.url.startsWith(registration.scope)) return;
-    e.respondWith(caches.open(NAME).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+    const u = new URL(e.request.url), home = new URL(registration.scope).pathname; // the page is stored once, as ./
+    const k = u.pathname == home + 'index.html' ? registration.scope : e.request;
+    e.respondWith(caches.open(NAME).then(c => c.match(k, { ignoreSearch: true, ignoreVary: true })).then(r => r || fetch(e.request)));
   });
 }

@@ -66,5 +66,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 <div id="fin" hidden><h2></h2><p></p><button id="again">Wake again</button></div>
 <script src="vendor/three.min.js"></script>
 <script src="art.js"></script><script src="rig.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="game.js"></script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
+// Once installed, ask the browser not to clear the offline copy when space runs low.
+if(!matchMedia('(display-mode:browser)').matches)navigator.storage?.persist?.().catch(()=>{})</script>
 </body></html>
