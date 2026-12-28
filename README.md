@@ -10,6 +10,8 @@ Computer: WASD, mouse, click to strike, Space dodge, Q torch, R drink, E wolf, F
 
 The menu saves (one slot, not in the middle of a fight), loads, starts the night again, or starts over. The furthest night reached is kept by itself, and any night you have reached can be picked on the title page.
 
+Three difficulties, Mild, Even and Cruel, on the title page and in the menu. They can be changed at any time.
+
 | | Night | What it asks |
 |---|---|---|
 | I | Flour and River Mud | Learn the axe, the torch and the moon. Find Alys at the ford. |
@@ -23,4 +25,6 @@ The menu saves (one slot, not in the middle of a fight), loads, starts the night
 | IX | The White Road | Something you cannot kill, and four hearths to run between. |
 | X | The Moot Stones | The first wolf, and three endings. |
 
-`just test` lets a bot play all ten nights on both story paths, then checks saving and offline play. `python3 test/play.py man 4` plays one night. Asset sources are in `credits.txt`.
+To test by hand, add `?god` to the address: every night is open, nothing hurts, blows land six times as hard, and the menu can go to the marker, clear the foes or finish the step. Progress is not recorded then, but Save still writes the slot.
+
+`just test` lets a bot play all ten nights on both story paths, then checks saving and offline play. `python3 test/play.py man cruel 4` plays one night at one difficulty. Asset sources are in `credits.txt`.

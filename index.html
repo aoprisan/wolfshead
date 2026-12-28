@@ -24,9 +24,11 @@ button:focus-visible{outline:2px solid var(--fire);outline-offset:3px}[hidden]{d
 #title p{max-width:29em;margin:10px 0 18px;text-shadow:0 1px 8px #000}
 #begin{align-self:flex-start;min-height:52px;padding:8px 30px;background:var(--ink);color:#0b0e11;font-size:22px}#begin:disabled{background:#2a3036;color:var(--dim)}#begin:not(:disabled):hover{background:#fff}
 #load{align-self:flex-start;min-height:46px;margin-top:10px;padding:6px 22px;border:1px solid #6b757b;background:#0c1013c0}#load:hover{border-color:var(--fire)}
+.hard{margin-top:14px;max-width:340px}.hard div{display:flex}.hard button{flex:1;width:auto!important;min-height:44px!important;padding:6px 16px!important;text-align:center!important;border:1px solid #5b656c!important;background:#090c0fb8!important;color:var(--dim)}.hard button+button{border-left:0!important}.hard button[aria-pressed=true]{background:#3a2415!important;color:#ffd2a8;box-shadow:inset 0 -3px var(--fire)}.hard button:hover{color:var(--ink)}.hard p,#title .hard p{margin:6px 0 0;font-size:16px;color:var(--dim)}#menu .hard{width:min(340px,100%);margin-top:4px}
+#god{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(340px,100%)}#god button{width:auto!important;min-height:44px!important;padding:5px 10px!important;border-style:dashed!important;font-size:16px}
 #nights{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}#nights button{min-width:46px;min-height:44px;padding:4px 10px;border:1px solid #5b656c;background:#090c0fb8}#nights button:disabled{opacity:.4;cursor:default}#nights button:not(:disabled):hover{border-color:var(--fire)}
 </style>
-<section id="title"><h1>Wolfshead</h1><p>In English law an outlaw bore the wolf’s head, and any man might kill him. It is the winter of 1316. You were bitten three nights ago.</p><button id="begin" disabled>The mist is coming in…</button><button id="load" hidden>Load the saved game</button><div id="nights" role="group" aria-label="Choose a night" hidden></div></section>
+<section id="title"><h1>Wolfshead</h1><p>In English law an outlaw bore the wolf’s head, and any man might kill him. It is the winter of 1316. You were bitten three nights ago.</p><button id="begin" disabled>The mist is coming in…</button><button id="load" hidden>Load the saved game</button><div class="hard" role="group" aria-label="Difficulty"></div><div id="nights" role="group" aria-label="Choose a night" hidden></div></section>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;transition:opacity .4s}#hud.off{opacity:0}
 #me{position:absolute;left:16px;top:14px;display:grid;grid-template-columns:50px auto;gap:0 12px;align-items:center}
@@ -67,7 +69,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 </div>
 <div id="talk" hidden><span></span><div id="box"><h2></h2><p></p><div id="opts"></div></div></div>
 <div id="menu" role="dialog" aria-label="Menu" hidden><h2>Wolfshead</h2><p id="mWhere"></p>
-  <button id="mGo"><span>Go on</span></button><button id="mSave"><span>Save</span></button><button id="mLoad"><span>Load</span><small></small></button><button id="mNight"><span>Start this night again</span></button><button id="mAll"><span>Start again from the first night</span></button><p id="mNote" aria-live="polite"></p></div>
+  <button id="mGo"><span>Go on</span></button><button id="mSave"><span>Save</span></button><button id="mLoad"><span>Load</span><small></small></button><button id="mNight"><span>Start this night again</span></button><button id="mAll"><span>Start again from the first night</span></button><div class="hard" role="group" aria-label="Difficulty"></div><div id="god" role="group" aria-label="Testing" hidden><button id="gOn"></button><button id="gGo">Go to the marker</button><button id="gKill">Clear the foes</button><button id="gSkip">Finish this step</button></div><p id="mNote" aria-live="polite"></p></div>
 <div id="fin" hidden><p id="finE"></p><small id="finN"></small><h2 id="finH"></h2><p id="finP"></p><button id="again">Wake again</button></div>
 <script src="vendor/three.min.js"></script>
 <script src="art.js"></script><script src="rig.js"></script><script src="levels.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="game.js"></script>

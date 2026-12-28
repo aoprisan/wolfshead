@@ -11,4 +11,5 @@ site:
 test:
     python3 test/play.py man wolf
     python3 test/save.py
+    python3 test/god.py
     python3 test/offline.py

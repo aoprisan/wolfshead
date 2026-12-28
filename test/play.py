@@ -1,4 +1,4 @@
-"""A bot that plays all ten nights to an ending. Usage: python3 test/play.py [man] [wolf] [night numbers...]
+"""A bot that plays all ten nights to an ending. Usage: python3 test/play.py [man] [wolf] [mild|even|cruel] [night numbers...]
 With numbers it plays only those nights, one at a time, each from a fresh start; -v prints where the bot was each minute."""
 import json,sys,time
 import http.server,threading,functools,pathlib
@@ -31,16 +31,16 @@ while(n<LIMIT&&G.n==night&&G.mode!='end'&&G.mode!='card'){n++;
  c.tick(D);if(n%1800==0)log.push([n/1800,G.si,c.cur.t,P.x|0,P.z|0,P.hp|0,G.name|0,c.wolves.length].join());if(n%600==0)await 0}
 if(G.mode=='end')c.step(200);
 const ok=G.mode=='end'||G.mode=='card'||G.n!=night;return JSON.stringify({ok,night:night+1,min:+(n/1800).toFixed(1),deaths,name:Math.round(G.name),life:P.max,killed:G.killed||0,mode:G.mode,fin:G.mode=='end'?document.querySelector('#finH').textContent:'',...(ok&&!trace?{}:{ob:c.objective()[0],body:G.den?.body&&[G.den.body.x,G.den.body.z,G.den.told],p:[P.x,P.z],wv:c.wolves.map(w=>[w.st,w.x|0,w.z|0,w.hp]),log:log.slice(trace?0:-5)})})}'''
-args=sys.argv[1:];trace='-v' in args;args=[a for a in args if a!='-v'];nights=[int(a)-1 for a in args if a.isdigit()];styles=[a for a in args if not a.isdigit()] or ['man','wolf'];ENDS={'man':'Edric','wolf':'The wood keeps you'};bad=0
+args=sys.argv[1:];trace='-v' in args;hard=next((a for a in args if a in('mild','even','cruel')),'even');args=[a for a in args if a not in('-v',hard)];nights=[int(a)-1 for a in args if a.isdigit()];styles=[a for a in args if not a.isdigit()] or ['man','wolf'];ENDS={'man':'Edric','wolf':'The wood keeps you'};bad=0
 port=serve()
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     for st in styles:
         ctx=b.new_context(viewport={'width':320,'height':240});pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:400]+(e.stack or '')[:300]))
-        pg.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded');pg.wait_for_function('window.__c',timeout=90000)
+        pg.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded');pg.wait_for_function('window.__c',timeout=90000);pg.evaluate('k=>__c.setHard(k)',hard)
         for i in nights or range(10):
             t=time.time();r=json.loads(pg.evaluate(JS,[st,i if nights else None,trace]));good=r['ok'] and not errs and r['night']==i+1
-            if i==9 and not nights:good=good and r['fin']==ENDS[st]
+            if i==9 and not nights:good=good and (r['fin']==ENDS[st] or hard=='cruel') # the cruel wood may take the name of even a careful man
             print('ok  ' if good else 'FAIL',st,r,round(time.time()-t),'s',set(errs) or '',flush=True);bad+=not good
             if not r['ok']:break
         ctx.close()

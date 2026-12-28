@@ -30,6 +30,8 @@ with sync_playwright() as p:
     click="async id=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),c=__c;c.menu(true);const e=document.querySelector(id);e.click();const asked=c.G.mode=='pause';e.click();for(let i=0;i<400;i++){await w(50);const b=document.querySelector('#again');if(!b.disabled){b.click();break}}return [asked,c.G.mode,c.G.n,c.G.si,Math.round(c.G.name),c.P.max]}"
     pg.evaluate(START,4);pg.evaluate("()=>{const c=__c;c.G.said.hild=1;c.step(3);c.G.name=20;c.P.max=100}");r=pg.evaluate(click,'#mNight');check('start this night again',r==[True,'play',4,0,71,125],r)
     r=pg.evaluate(click,'#mAll');check('start again from the first night',r==[True,'play',0,0,100,100],r);check('the save is still there',pg.evaluate('!!__c.saved()'))
+    r=pg.evaluate("()=>{const c=__c,hp=k=>{document.querySelector(`#menu .hard [value=${k}]`).click();const w=c.wolf(c.P.x+9,c.P.z,{hp:50});return w.hp};return [hp('mild'),hp('even'),hp('cruel')]}");check('difficulty changes the wolves',r==[40,50,63],r)
+    open_();check('difficulty is remembered',pg.evaluate("__c.hard.label=='Cruel'&&document.querySelector('#title .hard [aria-pressed=true]').value=='cruel'"))
     pg.evaluate("localStorage.setItem('wolfshead-saved','{\"v\":1,\"n\":99}')");open_();check('a broken save is ignored',pg.evaluate("document.querySelector('#load').hidden") and not errs,errs)
     b.close()
 sys.exit(bool(bad))
