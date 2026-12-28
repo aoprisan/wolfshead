@@ -58,6 +58,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 <div id="hud" class="off">
   <div id="me"><svg id="moon" viewBox="0 0 50 50" role="img" aria-label="The wolf in you"><circle cx="25" cy="25" r="21" fill="#0a0d11" stroke="#6b757b"/><path id="mp" fill="#e7edef" stroke="none"/></svg><div id="name" aria-label="Your name"></div><div id="hp" role="img" aria-label="Life"><i></i></div></div>
   <div id="obj"></div><button id="mn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M16 9q2 3 0 6M18.500 7q4 5 0 10"/></svg></button>
+  <button id="mini" aria-label="Open the map"><canvas></canvas><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><kbd>Tab</kbd></button>
   <div id="boss" hidden><span>Oswin, the first wolf</span><div><i></i></div></div>
   <div id="say" aria-live="polite"><h2></h2><p></p></div><button id="use" hidden></button><div id="joy"><i></i></div>
   <div id="acts">
@@ -69,10 +70,23 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 </div>
 <div id="talk" hidden><span></span><div id="box"><h2></h2><p></p><div id="opts"></div></div></div>
 <div id="menu" role="dialog" aria-label="Menu" hidden><h2>Wolfshead</h2><p id="mWhere"></p><p id="mNote" aria-live="polite"></p>
-  <button id="mGo"><span>Go on</span></button><button id="mSave"><span>Save</span></button><button id="mLoad"><span>Load</span><small></small></button><button id="mNight"><span>Start this night again</span></button><button id="mAll"><span>Start again from the first night</span></button><div class="hard" role="group" aria-label="Difficulty"></div><button id="gOn"><span></span></button><div id="god" role="group" aria-label="God mode" hidden><button id="gGo">Go to the marker</button><button id="gKill">Clear the foes</button><button id="gSkip">Finish this step</button><div id="gNights" role="group" aria-label="Go to a night"></div></div></div>
+  <button id="mGo"><span>Go on</span></button><button id="mMap"><span>Look at the map</span></button><button id="mSave"><span>Save</span></button><button id="mLoad"><span>Load</span><small></small></button><button id="mNight"><span>Start this night again</span></button><button id="mAll"><span>Start again from the first night</span></button><div class="hard" role="group" aria-label="Difficulty"></div><button id="gOn"><span></span></button><div id="god" role="group" aria-label="God mode" hidden><button id="gGo">Go to the marker</button><button id="gKill">Clear the foes</button><button id="gSkip">Finish this step</button><div id="gNights" role="group" aria-label="Go to a night"></div></div></div>
+<style>
+#mini{position:absolute;right:14px;top:62px;width:96px;height:96px;padding:0;pointer-events:auto;color:var(--dim)}#mini canvas{display:block;width:100%;height:100%;border-radius:50%;border:1.5px solid #5b656c;opacity:.86}#mini svg{display:none}#mini kbd{display:none;font:12px "IM Fell English",serif;text-shadow:0 0 4px #000}.keys #mini kbd{display:block}
+#mini.off{width:44px;height:44px;right:12px;top:58px}#mini.off canvas{display:none}#mini.off svg{display:block;padding:11px}#mini.off kbd{margin-top:-8px}@media (max-height:430px){#mini{width:76px;height:76px;top:56px}}
+#map{position:fixed;inset:0;background:#4b3f2c;color:var(--ink);outline:0}#mapC{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#mapH{position:absolute;left:0;right:0;top:0;padding:12px 20px 14px;background:#07090ce0;pointer-events:none}#mapH h2{font-size:clamp(26px,4vw,38px)}#mapH p{font-size:17px;line-height:1.3;margin-top:4px}#mapD{color:#ffd2a8}#mapK{color:var(--dim);font-style:italic}#mapH p:empty{display:none}
+#mapB{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px 20px max(12px,env(safe-area-inset-bottom,0px));background:#07090ce0}#map button{min-height:46px;padding:6px 16px;border:1px solid #6b757b;background:#0c1013;color:var(--ink)}#map button:hover:not(:disabled),#map button:focus-visible{border-color:var(--fire)}#map button:disabled{opacity:.45;cursor:default}
+#mapZ{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:grid;gap:8px}#mapZ button{width:48px;height:48px;padding:11px}
+@media (max-height:430px){#mapH{padding:6px 16px 8px}#mapH h2{font-size:22px}#mapK{display:none}#mapB{padding:6px 16px}#mapZ{gap:4px;top:54%}#mapZ button{width:44px;height:44px;min-height:44px}}
+</style>
+<div id="map" role="dialog" aria-label="Map" tabindex="-1" hidden><canvas id="mapC" role="img" aria-label="Map of the wood, north at the top"></canvas>
+  <div id="mapH"><h2 id="mapN"></h2><p id="mapO"></p><p id="mapD" aria-live="polite"></p><p id="mapK"></p></div>
+  <div id="mapZ"><button id="mapIn" aria-label="Closer"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button><button id="mapOut" aria-label="Farther"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button><button id="mapMe" aria-label="Show where I am"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></button></div>
+  <div id="mapB"><button id="mapGo">Fold the map</button><button id="mapX" hidden>Take the mark away</button><button id="mapS"></button></div></div>
 <div id="fin" hidden><p id="finE"></p><small id="finN"></small><h2 id="finH"></h2><p id="finP"></p><button id="again">Wake again</button></div>
 <script src="vendor/three.min.js"></script>
-<script src="art.js"></script><script src="rig.js"></script><script src="levels.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="game.js"></script>
+<script src="art.js"></script><script src="rig.js"></script><script src="levels.js"></script><script src="world.js"></script><script src="map.js"></script><script src="sound.js"></script><script src="game.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
 // Once installed, ask the browser not to clear the offline copy when space runs low.
 if(!matchMedia('(display-mode:browser)').matches)navigator.storage?.persist?.().catch(()=>{})</script>
