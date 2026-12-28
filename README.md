@@ -8,6 +8,8 @@ It installs as an app (Add to Home Screen, or the install button in the address 
 Phone: drag left to walk, drag right to look, pinch on the right to move the camera, buttons to act. Tap the small map to open the large one.
 Computer: WASD, mouse, click to strike, Space dodge, Q torch, R drink, E wolf, F speak, kneel or light, Shift walk quietly, M sound, Tab map, wheel or + and - to move the camera, Esc or P menu.
 
+The cube button, or V, looks from above and across, as in the old isometric games. There the mouse is free: drag with the right button, or with a finger, to turn. Pressed again it puts a turned or zoomed view straight, and when there is nothing to put straight it goes back behind the shoulder.
+
 The map stops the night while it is open. Drag to move it, wheel, pinch or + and - to zoom, C to come back to where you are. Click or tap to set a mark: the marker on the ground then leads there by the trails instead of to the night’s goal, until you reach it or take it away. With the keyboard, move with the arrows and press Enter. It never shows wolves or men, and in the Blind Mire it does not show where you are. The small round map can be switched off.
 
 The menu saves (one slot, not in the middle of a fight), loads, starts the night again, or starts over. The furthest night reached is kept by itself, and any night you have reached can be picked on the title page.

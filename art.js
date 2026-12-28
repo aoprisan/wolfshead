@@ -5,7 +5,7 @@ const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random(
 const pickOf = a => a[Math.random() * a.length | 0];
 let seed = 7; const sr = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const shared = { uTime: { value: 0 }, uSin: { value: 0 }, uPS: { value: null }, uPD: { value: 10 }, uRes: { value: null }, uCut: { value: 0 }, uSnow: { value: 0 } };
+const shared = { uTime: { value: 0 }, uSin: { value: 0 }, uPS: { value: null }, uPD: { value: 10 }, uRes: { value: null }, uCut: { value: 0 }, uGY: { value: 0 }, uSnow: { value: 0 } };
 
 /* ---------- geometry builder: merges primitives with colour, glow and cloth sway ---------- */
 class Geo {
@@ -62,18 +62,23 @@ const pbr = (k, o = {}) => ({ map: TX[k], normalMap: TX[k + '_n'] || null, rough
 
 /* ---------- materials ---------- */
 const charUniforms = rim => ({ uFlash: { value: 0 }, uDis: { value: 0 }, uRK: { value: .1 }, uRim: { value: new T3.Color(rim) }, uTime: shared.uTime, uGhost: { value: 0 }, uPS: shared.uPS, uPD: shared.uPD, uRes: shared.uRes });
+/* Seen from above: the wood is thinned over head height, and what stands between the camera and the player is cut away. uCut 0 to 1 is how much of it, uGY the ground under the player. */
+const CUT = `if(uCut>.01){float hh=vCY-uGY,rr=length((gl_FragCoord.xy/uRes*2.-1.-uPS)*vec2(uRes.x/uRes.y,1.)),nn=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))));
+      if(uCut*max(smoothstep(3.,6.,hh),vViewPosition.z<uPD-1.2&&hh>.5?1.-smoothstep(.45,.7,rr):0.)>nn)discard;}`;
 function living(m, u, skin, still) { // adds glow, cloth sway, hit flash, dissolve, and see-through for giants
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u); if (still) s.uniforms.uSnow = shared.uSnow;
+    Object.assign(s.uniforms, u); if (still) for (const k of ['uSnow', 'uCut', 'uGY']) s.uniforms[k] = shared[k];
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fx;varying float vGl;varying vec3 vOP;uniform float uTime;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGl=fx.x;vOP=position;transformed.z+=(sin(uTime*1.7+position.y*3.+position.x*2.)+.4*sin(uTime*3.9+position.x*9.))*fx.y;transformed.x+=cos(uTime*1.3+position.y*2.5+position.z*4.)*fx.y*.6;');
+    if (still) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCY;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvCY=(modelMatrix*q).y;}');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vGl;varying vec3 vOP;uniform float uFlash,uDis,uRK,uGhost,uPD;uniform vec3 uRim;uniform vec2 uPS,uRes;uniform float uSnow;
+      varying float vGl;varying vec3 vOP;uniform float uFlash,uDis,uRK,uGhost,uPD;uniform vec3 uRim;uniform vec2 uPS,uRes;uniform float uSnow;${still ? 'varying float vCY;uniform float uCut,uGY;' : ''}
       float h3(vec3 p){return fract(sin(dot(floor(p),vec3(12.99,78.23,37.72)))*43758.5);}
       float n3(vec3 p){vec3 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(p),h3(p+vec3(1,0,0)),f.x),mix(h3(p+vec3(0,1,0)),h3(p+vec3(1,1,0)),f.x),f.y),mix(mix(h3(p+vec3(0,0,1)),h3(p+vec3(1,0,1)),f.x),mix(h3(p+vec3(0,1,1)),h3(p+vec3(1,1,1)),f.x),f.y),f.z);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float dn=1.;if(uDis>0.){dn=n3(vOP*26.)*.55+n3(vOP*9.)*.45;if(dn<uDis)discard;}
-      if(uGhost>.5&&vViewPosition.z<uPD-.9){vec2 gp=(gl_FragCoord.xy/uRes*2.-1.-uPS)*vec2(uRes.x/uRes.y,1.);if(length(gp)<.75&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))<.8)discard;}`)
+      if(uGhost>.5&&vViewPosition.z<uPD-.9){vec2 gp=(gl_FragCoord.xy/uRes*2.-1.-uPS)*vec2(uRes.x/uRes.y,1.);if(length(gp)<.75&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))<.8)discard;}
+      ${still ? CUT : ''}`)
       .replace('#include <normal_fragment_maps>', still ? `#include <normal_fragment_maps>
       {float up=uSnow*smoothstep(.25,.7,abs((vec4(normal,0.)*viewMatrix).y)+.3*n3(vOP*5.)-.15);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.60,.67),up);totalEmissiveRadiance+=vec3(.020,.024,.031)*up;}` : '#include <normal_fragment_maps>')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
