@@ -9,7 +9,8 @@ const HARD = {
   cruel: { label: 'Cruel', note: 'More of them, harder to kill, and your name goes faster.', hurt: 1.4, foe: 1.25, prey: 1.3, name: 1.35, drain: 1.25, see: 1.2, fuel: 1.35, more: 1 }
 };
 let hard = HARD.even;
-// open the page with ?god to test: every night is open, nothing hurts, and the menu can jump ahead. Progress is not kept.
+// god mode, switched in the menu: nothing hurts and the menu can jump ahead. While it is on, progress is not kept.
+// opening the page with ?god starts with it on, opens every night on the title page and keeps no progress at all.
 const TESTING = new URLSearchParams(location.search).has('god'); let god = TESTING; const cost = v => god ? 0 : v * hard.name;
 const DENS = {
   ford: { who: 'alys', kind: 'alys', hp: 105, title: 'Alys', sub: 'the miller’s wife', col: [1.05, .98, .85], text: 'Alys. There is river mud under her nails, and flour still in the creases of her hands.' },
@@ -294,7 +295,8 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (G.mode ===
 $('snd').onclick = () => { Snd.mute(!Snd.muted); $('wav').style.display = Snd.muted ? 'none' : ''; }; addEventListener('visibilitychange', () => { if (document.hidden) Snd.mute(true); else if ($('wav').style.display !== 'none') Snd.mute(false); });
 // what is kept between visits: the furthest night reached, and what you carried into each
 const FRESH = { name: 100, max: 100, draughts: 0 }, KEEP = 'wolfshead'; let save = { top: 0, at: 0, c: [FRESH] }; try { const s = JSON.parse(localStorage.getItem(KEEP)); if (s && NIGHTS[s.top] && NIGHTS[s.at] && s.c?.[s.at]) save = s; } catch {}
-const keep = () => { if (TESTING) return; try { localStorage.setItem(KEEP, JSON.stringify(save)); } catch {} };
+let carried = FRESH; // what you brought into tonight
+const keep = () => { if (TESTING || god) return; try { localStorage.setItem(KEEP, JSON.stringify(save)); } catch {} };
 /* A saved game is the night as it stands: where you are, what is lit, which step, who is down. What was mid-fight starts its step over. */
 const SLOT = 'wolfshead-saved', PMEM = ['x', 'z', 'dir', 'hp', 'max', 'fuel', 'draughts', 'sink'], GMEM = ['name', 'blood', 'yaw', 'said', 'met', 'coat', 'killed', 'name0', 'ambush', 'hintT', 'warn'];
 const pick = (o, K) => Object.fromEntries(K.filter(k => o[k] !== undefined).map(k => [k, o[k]])), clone = o => JSON.parse(JSON.stringify(o));
@@ -305,23 +307,25 @@ function skipStep() { if (cur.t === 'moot') { for (const w of [...wolves]) dropW
 const saved = () => { try { const s = JSON.parse(localStorage.getItem(SLOT)); return s && s.v === 1 && NIGHTS[s.n]?.steps[s.si] && Number.isFinite(s.p.x + s.p.z) ? s : null; } catch { return null; } };
 function noSave() { return P.hp <= 0 || !['play', 'pause'].includes(G.mode) ? 'Not now.' : G.turning || (G.beast > 0 && !L.beast) ? 'Not while the wolf is out.' : G.boss || danger(26) || STEP[cur.t].locked?.(cur) ? 'Not while they are on you.' : P.sink > 0 ? 'Not in the mire.' : ''; }
 function saveGame() {
-  const no = noSave(); if (no) return no; const s = { v: 1, n: G.n, si: G.si, p: pick(P, PMEM), g: pick(G, GMEM), when: Date.now(), start: save.c[G.n], lit: Object.keys(W.F).filter(k => W.F[k].on), rest: Object.keys(W.F).find(k => W.F[k] === G.rest), folk: folk.filter(o => !o.lay && !o.far).map(o => [o.kind, o.x, o.z]), men: men.map(m => [m.st === 'dead' || m.st === 'gone' ? m.st : '', m.x, m.z]), step: STEP[cur.t].save?.(cur) };
+  const no = noSave(); if (no) return no; const s = { v: 1, n: G.n, si: G.si, p: pick(P, PMEM), g: pick(G, GMEM), when: Date.now(), start: carried, lit: Object.keys(W.F).filter(k => W.F[k].on), rest: Object.keys(W.F).find(k => W.F[k] === G.rest), folk: folk.filter(o => !o.lay && !o.far).map(o => [o.kind, o.x, o.z]), men: men.map(m => [m.st === 'dead' || m.st === 'gone' ? m.st : '', m.x, m.z]), step: STEP[cur.t].save?.(cur) };
   try { localStorage.setItem(SLOT, JSON.stringify(s)); } catch { return 'This browser will not keep it.'; } return '';
 }
+const reached = n => { if (god) return; save.c[n] = carried; save.at = n; save.top = Math.max(save.top, n); keep(); };
 function loadGame() {
-  const s = saved(); if (!s) return false; save.at = s.n; save.top = Math.max(save.top, s.n); save.c[s.n] = s.start || pick(s.g, ['name']); keep(); enter(s.n, { name: 100, max: 100, draughts: 0, ...s.start }); for (const k of s.lit) if (W.F[k]) W.F[k].on = true;
+  const s = saved(); if (!s) return false; carried = { ...FRESH, ...s.start }; reached(s.n); enter(s.n, carried); for (const k of s.lit) if (W.F[k]) W.F[k].on = true;
   Object.assign(G, clone(s.g)); if (s.rest && W.F[s.rest]) G.rest = W.F[s.rest]; for (const [k, x, z] of s.folk) { const o = folk.find(o => o.kind === k); if (o) { o.x = x; o.z = z; } }
   s.men.forEach(([st, x, z], i) => { const m = men[i]; if (!m || !st) return; m.x = x; m.z = z; if (st === 'gone') { m.st = st; m.f.on = false; m.rig.root.visible = false; } else manDown(m); });
   if (s.si) step(s.si); Object.assign(G, clone(s.g)); Object.assign(P, s.p); if (s.step) STEP[cur.t].load(cur, s.step); drawName(); snap = true; return true;
 }
 // between nights: what became of the last one, and what the next one is
 function card(n, c, was = '') {
-  if (n > 0) c = { ...c, draughts: Math.max(3, c.draughts) }; save.c[n] = c; save.at = n; save.top = Math.max(save.top, n); keep(); const N = NIGHTS[n], b = $('again'); G.mode = 'card'; document.exitPointerLock?.(); $('title').hidden = true; $('hud').classList.add('off'); $('finE').textContent = was; $('finN').textContent = `The ${ORDINAL[n]} night`; $('finH').textContent = N.title; $('finP').textContent = N.intro || $('title').querySelector('p').textContent; b.disabled = true; b.textContent = 'The mist is coming in…'; $('fin').hidden = false;
+  if (n > 0) c = { ...c, draughts: Math.max(3, c.draughts) }; carried = c; reached(n); const N = NIGHTS[n], b = $('again'); G.mode = 'card'; document.exitPointerLock?.(); $('title').hidden = true; $('hud').classList.add('off'); $('finE').textContent = was; $('finN').textContent = `The ${ORDINAL[n]} night`; $('finH').textContent = N.title; $('finP').textContent = N.intro || $('title').querySelector('p').textContent; b.disabled = true; b.textContent = 'The mist is coming in…'; $('fin').hidden = false;
   setTimeout(() => { enter(n, c); G.mode = 'card'; G.fade = 0; b.textContent = 'Go into the wood'; b.disabled = false; b.onclick = () => { $('fin').hidden = true; $('finN').textContent = ''; begin(); }; if (!touch) b.focus({ preventScroll: true }); }, 80);
 }
 const HINT = { 1: 'A fire you light is a fire you can wake beside.', 2: '', 3: 'Off the causeway you sink. Keep moving, and get back.', 4: 'Stay close to her. They will go past you.', 5: touch ? 'Push the stick gently to go quietly.' : 'Hold Shift to go quietly.', 6: 'They want the fires, not you. Hit one and it will turn.', 7: 'Your name runs out as you walk. A dead man takes some with him.', 8: 'You cannot kill it. You can make it let go.', 9: '' };
 function begin(back) { Snd.start(); G.mode = 'play'; G.fade = 0; G.out = 0; snap = true; $('title').hidden = true; $('hud').classList.remove('off'); document.body.classList.toggle('keys', !touch); drawName(); Snd.play('bell', -.3, 14); back ? say(L.title, 'Where you left it.', 4) : G.n ? say(L.title, HINT[G.n], 5) : say('Harrowmere', touch ? 'Drag on the left to walk, on the right to look.' : 'WASD to walk, mouse to look, F to speak.', 5); }
-function play(n = save.at) { if (G.mode !== 'title') return; if (n) return card(n, save.c[n] || { name: 80, max: 100, draughts: 3 }); save.at = 0; keep(); enter(0, FRESH); begin(); }
+const startOf = n => save.c[n] || (n ? { name: 80, max: 100, draughts: 3 } : FRESH);
+function play(n = save.at) { if (G.mode !== 'title') return; if (n) return card(n, startOf(n)); carried = FRESH; save.at = 0; keep(); enter(0, FRESH); begin(); }
 /* the menu: pauses everything. Anything that throws tonight away asks a second time. */
 let sure = '';
 function menu(on, note = '') { if (on && G.mode !== 'play') return; if (on) { G.mode = 'pause'; joyEnd(); D.id = null; inp.keys = {}; inp.atk = false; document.exitPointerLock?.(); } else if (G.mode === 'pause') G.mode = 'play'; $('menu').hidden = !on; $('hud').classList.toggle('off', on); if (on) { Snd.mood(0, 0); menuText(note); if (!touch) $('mGo').focus({ preventScroll: true }); } }
@@ -331,14 +335,16 @@ const twice = (id, f) => { if (sure === id) { sure = ''; return f(); } menuText(
 function leave() { $('menu').hidden = true; G.mode = 'card'; bar(); P.work = null; }
 function doLoad() { if (!saved()) return; leave(); $('title').hidden = true; $('hud').classList.add('off'); $('finE').textContent = $('finN').textContent = $('finP').textContent = ''; $('finH').textContent = NIGHTS[saved().n].title; const b = $('again'); b.disabled = true; b.textContent = 'The mist is coming in…'; $('fin').hidden = false; setTimeout(() => { loadGame(); $('fin').hidden = true; begin(true); }, 80); }
 $('mn').onclick = () => menu(true); $('mGo').onclick = () => menu(false); $('mSave').onclick = () => { const no = saveGame(); menuText(no || 'Saved.'); };
-$('mLoad').onclick = () => twice('mLoad', doLoad); $('mNight').onclick = () => twice('mNight', () => { leave(); card(G.n, save.c[G.n]); }); $('mAll').onclick = () => twice('mAll', () => { leave(); card(0, FRESH); });
+$('mLoad').onclick = () => twice('mLoad', doLoad); $('mNight').onclick = () => twice('mNight', () => { leave(); card(G.n, carried); }); $('mAll').onclick = () => twice('mAll', () => { leave(); card(0, FRESH); });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && G.mode === 'play') menu(true); });
 // one choice shown in two places, the title page and the menu; it holds for every night and can be changed at any time
 const HKEY = 'wolfshead-hard'; try { hard = HARD[localStorage.getItem(HKEY)] || hard; } catch {}
 function setHard(k) { hard = HARD[k] || HARD.even; try { localStorage.setItem(HKEY, k); } catch {} hardText(); }
 function hardText() { for (const box of document.querySelectorAll('.hard')) { [...box.querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', HARD[b.value] === hard)); box.lastElementChild.textContent = hard.note; } }
 for (const box of document.querySelectorAll('.hard')) { const row = document.createElement('div'), p = document.createElement('p'); row.append(...Object.entries(HARD).map(([k, h]) => { const b = document.createElement('button'); b.value = k; b.textContent = h.label; b.onclick = () => setHard(k); return b; })); box.append(row, p); } hardText();
-if (TESTING) { $('god').hidden = false; const gt = () => { $('gOn').textContent = `God mode: ${god ? 'on' : 'off'}`; $('gOn').setAttribute('aria-pressed', god); }; gt(); $('gOn').onclick = () => { god = !god; gt(); }; for (const [k, f] of [['gGo', toMarker], ['gKill', clearFoes], ['gSkip', skipStep]]) $(k).onclick = () => { menu(false); f(); }; }
+function setGod(v) { god = v; $('gOn').firstElementChild.textContent = `God mode: ${god ? 'on' : 'off'}`; $('gOn').setAttribute('aria-pressed', god); $('god').hidden = !god; }
+$('gOn').onclick = () => { setGod(!god); menuText(god ? 'Nothing can hurt you. Progress is not kept while this is on.' : ''); }; for (const [k, f] of [['gGo', toMarker], ['gKill', clearFoes], ['gSkip', skipStep]]) $(k).onclick = () => { menu(false); f(); };
+$('gNights').replaceChildren(...NIGHTS.map((N, i) => { const b = document.createElement('button'); b.textContent = NUMERAL[i]; b.title = N.title; b.setAttribute('aria-label', `Go to the ${ORDINAL[i]} night: ${N.title}`); b.onclick = () => { leave(); card(i, startOf(i)); }; return b; })); setGod(god);
 function titlePage() { const ts = saved(); $('load').hidden = !ts; if (ts) { $('load').title = savedName(ts); $('load').onclick = () => G.mode === 'title' && doLoad(); } const t = save.top > 0 || TESTING, B = $('begin'); B.textContent = save.at ? `Go on: the ${ORDINAL[save.at]} night` : 'Go into the wood'; B.disabled = false; B.onclick = () => play(); $('nights').hidden = !t; $('nights').replaceChildren(...NIGHTS.map((N, i) => { const b = document.createElement('button'), ok = TESTING || (i <= save.top && save.c[i]); b.textContent = NUMERAL[i]; b.disabled = !ok; b.title = ok ? N.title : 'Not yet'; b.setAttribute('aria-label', `The ${ORDINAL[i]} night${ok ? ': ' + N.title : ', not yet reached'}`); b.onclick = () => play(i); return b; })); }
 
 /* ================= loop ================= */

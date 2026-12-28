@@ -10,4 +10,4 @@
 - `update(dt)` is rules, `visuals(dt)` is looks. `window.__c` exposes both for tests. A step must not use `t` for a timer: it holds the step's kind. Run `just test` after changing rules, trails or colliders.
 - `tools/site.py` (`just site`) builds `_site/`, which is what Pages publishes, and stamps `sw.js` with a content hash and the offline file list. A new top-level folder or non-`.js` file must be added there. Keep every asset local: a CDN breaks offline play. An update takes effect once all open copies of the game are closed. `test/offline.py` builds the site, stops the server and checks that the game still opens and runs.
 - Slow devices: the loop lowers resolution, then drops occlusion, then mist steps, then shadows.
-- `?god` turns on testing (`TESTING`, `god` in `game.js`): anything new that can hurt or drain the player should check `god`.
+- God mode (`god` in `game.js`) is a switch in the menu, on from the start with `?god` (`TESTING`): anything new that can hurt or drain the player should check `god`.
