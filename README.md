@@ -25,6 +25,6 @@ Three difficulties, Mild, Even and Cruel, on the title page and in the menu. The
 | IX | The White Road | Something you cannot kill, and four hearths to run between. |
 | X | The Moot Stones | The first wolf, and three endings. |
 
-To test by hand, add `?god` to the address: every night is open, nothing hurts, blows land six times as hard, and the menu can go to the marker, clear the foes or finish the step. Progress is not recorded then, but Save still writes the slot.
+God mode is a switch in the menu: nothing hurts, blows land six times as hard, and the menu can go to the marker, clear the foes, finish the step or jump to any night. Progress is not recorded while it is on, but Save still writes the slot. Adding `?god` to the address starts with it on and every night open.
 
 `just test` lets a bot play all ten nights on both story paths, then checks saving and offline play. `python3 test/play.py man cruel 4` plays one night at one difficulty. Asset sources are in `credits.txt`.
