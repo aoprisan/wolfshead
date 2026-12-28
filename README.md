@@ -1,11 +1,26 @@
 # Wolfshead
 
-A dark, misty third-person werewolf game for the browser. Winter 1316: a bitten woodward goes into the wood after three neighbours.
+A dark, misty third-person werewolf game for the browser. Winter 1316: a bitten woodward has ten nights in the wood to find the first wolf and keep his own name.
 Plain scripts, no build step. Serve it over HTTP (`just serve`), then open http://localhost:8123.
 
 It installs as an app (Add to Home Screen, or the install button in the address bar) and plays offline after the first load.
 
 Phone: drag left to walk, drag right to look, buttons to act.
-Computer: WASD, mouse, click to strike, Space dodge, Q torch, R drink, E wolf, F speak or kneel, Shift walk, M sound.
+Computer: WASD, mouse, click to strike, Space dodge, Q torch, R drink, E wolf, F speak, kneel or light, Shift walk quietly, M sound, Esc or P menu.
 
-`just test` lets a bot play both story paths to the end. Asset sources are in `credits.txt`.
+The menu saves (one slot, not in the middle of a fight), loads, starts the night again, or starts over. The furthest night reached is kept by itself, and any night you have reached can be picked on the title page.
+
+| | Night | What it asks |
+|---|---|---|
+| I | Flour and River Mud | Learn the axe, the torch and the moon. Find Alys at the ford. |
+| II | Forty Years of Smoke | Light three guarded kilns to draw Old Harry out. |
+| III | The Broken Chapel | Ring the bell and hold the yard. |
+| IV | The Blind Mire | Lamp to lamp on a causeway. Some lights are not lamps. |
+| V | The Lych Way | Bring Hild and her lantern through alive. |
+| VI | Hue and Cry | Men with axes, and you with no torch. Do not be seen. |
+| VII | The Shut Doors | Keep three watch fires alight against four waves. |
+| VIII | The Wolf’s Night | You are the wolf. Find your name before it runs out. |
+| IX | The White Road | Something you cannot kill, and four hearths to run between. |
+| X | The Moot Stones | The first wolf, and three endings. |
+
+`just test` lets a bot play all ten nights on both story paths, then checks saving and offline play. `python3 test/play.py man 4` plays one night. Asset sources are in `credits.txt`.

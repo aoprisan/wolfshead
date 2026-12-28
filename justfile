@@ -10,4 +10,5 @@ site:
     python3 tools/site.py
 test:
     python3 test/play.py man wolf
+    python3 test/save.py
     python3 test/offline.py
