@@ -5,7 +5,7 @@ const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random(
 const pickOf = a => a[Math.random() * a.length | 0];
 let seed = 7; const sr = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const shared = { uTime: { value: 0 }, uSin: { value: 0 }, uPS: { value: null }, uPD: { value: 10 }, uRes: { value: null }, uCut: { value: 0 } };
+const shared = { uTime: { value: 0 }, uSin: { value: 0 }, uPS: { value: null }, uPD: { value: 10 }, uRes: { value: null }, uCut: { value: 0 }, uSnow: { value: 0 } };
 
 /* ---------- geometry builder: merges primitives with colour, glow and cloth sway ---------- */
 class Geo {
@@ -62,26 +62,28 @@ const pbr = (k, o = {}) => ({ map: TX[k], normalMap: TX[k + '_n'] || null, rough
 
 /* ---------- materials ---------- */
 const charUniforms = rim => ({ uFlash: { value: 0 }, uDis: { value: 0 }, uRK: { value: .1 }, uRim: { value: new T3.Color(rim) }, uTime: shared.uTime, uGhost: { value: 0 }, uPS: shared.uPS, uPD: shared.uPD, uRes: shared.uRes });
-function living(m, u, skin) { // adds glow, cloth sway, hit flash, dissolve, and see-through for giants
+function living(m, u, skin, still) { // adds glow, cloth sway, hit flash, dissolve, and see-through for giants
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u);
+    Object.assign(s.uniforms, u); if (still) s.uniforms.uSnow = shared.uSnow;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fx;varying float vGl;varying vec3 vOP;uniform float uTime;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGl=fx.x;vOP=position;transformed.z+=(sin(uTime*1.7+position.y*3.+position.x*2.)+.4*sin(uTime*3.9+position.x*9.))*fx.y;transformed.x+=cos(uTime*1.3+position.y*2.5+position.z*4.)*fx.y*.6;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vGl;varying vec3 vOP;uniform float uFlash,uDis,uRK,uGhost,uPD;uniform vec3 uRim;uniform vec2 uPS,uRes;
+      varying float vGl;varying vec3 vOP;uniform float uFlash,uDis,uRK,uGhost,uPD;uniform vec3 uRim;uniform vec2 uPS,uRes;uniform float uSnow;
       float h3(vec3 p){return fract(sin(dot(floor(p),vec3(12.99,78.23,37.72)))*43758.5);}
       float n3(vec3 p){vec3 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(p),h3(p+vec3(1,0,0)),f.x),mix(h3(p+vec3(0,1,0)),h3(p+vec3(1,1,0)),f.x),f.y),mix(mix(h3(p+vec3(0,0,1)),h3(p+vec3(1,0,1)),f.x),mix(h3(p+vec3(0,1,1)),h3(p+vec3(1,1,1)),f.x),f.y),f.z);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float dn=1.;if(uDis>0.){dn=n3(vOP*26.)*.55+n3(vOP*9.)*.45;if(dn<uDis)discard;}
       if(uGhost>.5&&vViewPosition.z<uPD-.9){vec2 gp=(gl_FragCoord.xy/uRes*2.-1.-uPS)*vec2(uRes.x/uRes.y,1.);if(length(gp)<.75&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))<.8)discard;}`)
+      .replace('#include <normal_fragment_maps>', still ? `#include <normal_fragment_maps>
+      {float up=uSnow*smoothstep(.25,.7,abs((vec4(normal,0.)*viewMatrix).y)+.3*n3(vOP*5.)-.15);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.60,.67),up);totalEmissiveRadiance+=vec3(.020,.024,.031)*up;}` : '#include <normal_fragment_maps>')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       float rm=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
       totalEmissiveRadiance+=vColor*vGl*3.2+uRim*rm*uRK+(diffuseColor.rgb*1.5+vec3(.05,.01,.01))*uFlash;
       ${skin ? 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.035,.02)*(1.-rm);' : ''}
       if(uDis>0.)totalEmissiveRadiance+=vec3(.55,.68,.85)*1.6*(1.-smoothstep(uDis,uDis+.09,dn));`);
-  }; m.customProgramCacheKey = () => 'living' + !!skin; m.u = u; return m;
+  }; m.customProgramCacheKey = () => 'living' + !!skin + !!still; m.u = u; return m;
 }
-const stoneMat = (t, o = {}) => living(new T3.MeshStandardMaterial({ ...t, vertexColors: true, roughness: .92, envMapIntensity: .5, ...o }), charUniforms('#000'));
+const stoneMat = (t, o = {}) => living(new T3.MeshStandardMaterial({ ...t, vertexColors: true, roughness: .92, envMapIntensity: .5, ...o }), charUniforms('#000'), 0, 1);
 const charMat = (rim, o = {}) => living(new T3.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .1, side: T3.DoubleSide, ...o }), charUniforms(rim));
 const SLOT = {
   skin: k => ({ map: TX[k], bumpMap: TX[k], bumpScale: 1.6, roughness: .52, envMapIntensity: .5 }), plain: () => ({ roughness: .22 }),
